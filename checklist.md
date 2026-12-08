@@ -1,0 +1,12 @@
+# Implementation & Self-Review Checklist — Level 5 Capstone
+
+- [x] **1. Clear Use Case & v1 Boundaries:** Defined in `prd.md` (§1–§2) for the Internal Engineering Support Assistant (~250 SREs/engineers), separating read-only RAG + MCP Q&A from out-of-scope write actions and live metrics ingestion.
+- [x] **2. Complete System Architecture Diagram:** Provided in `architecture-diagram.md` mapping client gateway, Bounded Agent, Hybrid RAG, MCP Server, Primary/Backup LLMs, and Eval Pipeline across trust boundaries.
+- [x] **3. All 4 Pillars Explicitly Addressed with Trade-Off Notes:** Covered in `architecture-diagram.md` ("Pillar Design Notes") justifying Hybrid RAG over long-context stuffing, MCP over direct function calls, Bounded 4-step read-only Agent autonomy, and high-strictness Eval gates.
+- [x] **4. At Least 3 Failure Points with Explicit Fallbacks:** Mapped in `architecture-diagram.md` (1: VDB timeout/empty → BM25 lexical fallback or human escalation; 2: MCP/Jira 5xx → circuit breaker + cached status; 3: Primary LLM 429/outage → backup model failover or direct top-3 runbook links).
+- [x] **5. Testable Functional & Non-Functional Requirements:** Specified in `prd.md` (§3) including inline citations (FR-1), dynamic tool routing (FR-2), strict abstention (FR-3), OAuth RBAC (FR-4), P95 latency ≤ 4.0s, cost ≤ $0.015/query, and 99.5% availability.
+- [x] **6. At Least 3 AI-Specific Edge Cases:** Documented in `prd.md` (§4) covering conflicting/stale runbooks, indirect prompt injection inside Jira tickets, and agent step-budget exhaustion on ambiguous service names.
+- [x] **7. Measurable Success Metrics Linked to Eval Strategy:** Defined in `prd.md` (§5) and mirrored in `eval-plan.md` (Faithfulness ≥ 0.88 offline / ≥ 0.85 live rollback gate, Tool Accuracy ≥ 0.92, and ≥ 75% resolution without Slack escalation).
+- [x] **8. Offline Eval Plan with Golden Dataset & Ship Gates:** Detailed in `eval-plan.md` (§1) with a 200-case stratified golden set and hard numeric release thresholds.
+- [x] **9. Online Eval Plan with Live Drift & Rollback Triggers:** Detailed in `eval-plan.md` (§2) with async trace scoring, deterministic guardrail telemetry, and an automated kill-switch when rolling Faithfulness < 0.85 or tool errors > 5%.
+- [x] **10. Cross-Document Consistency Verified:** Confirmed identical thresholds (`Faithfulness ≥ 0.88` ship / `< 0.85` rollback, `Tool Accuracy ≥ 0.92`, `P95 ≤ 4.0s`, `≤ $0.015/query`, max 4 agent steps) across `architecture-diagram.md`, `prd.md`, `eval-plan.md`, and `checklist.md`.
